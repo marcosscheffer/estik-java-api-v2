@@ -19,6 +19,7 @@ import com.marcos.estik.ticket.application.ports.out.TicketEventPublisherPort;
 import com.marcos.estik.ticket.application.ports.out.TicketHistoryRepositoryPort;
 import com.marcos.estik.ticket.domain.Ticket;
 import com.marcos.estik.ticket.domain.TicketHistory;
+import com.marcos.estik.ticket.domain.TicketSlaPolicies;
 import com.marcos.estik.ticket.domain.enums.StatusEnum;
 
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,8 @@ public class CreateTicketUseCase implements CreateTicketPort {
             command.facilityId(),
             command.priority()
         );
+        
+        TicketSlaPolicies ticketSlaPolicies = TicketSlaPolicies.created(ticket.getId(), ticket.getPriority());
 
         TicketHistory ticketHistory = TicketHistory.create(
             ticket.getId(), 
