@@ -53,14 +53,32 @@ public class TicketSlaPolicies {
             null
         );
     }
-    
-    public void update(Instant slaWarnAt, Instant dueAt) {
-        this.slaWarnAt = slaWarnAt;
-        this.dueAt = dueAt;
-    }
 
     public void resolve() {
         this.resolvedAt = Instant.now();
+    }
+
+    public void reopen(PriorityEnum priority) {
+        this.resolvedAt = null;
+        this.cancelledAt = null;
+        this.slaStartAt = Instant.now();
+
+        switch (priority.name()) {
+            case "MILD":
+                this.dueAt = this.slaStartAt.plus(Duration.ofDays(15));
+                this.slaWarnAt = this.slaStartAt.plus(Duration.ofDays(12));
+                break;
+            case "MODERATE":
+                this.dueAt = this.slaStartAt.plus(Duration.ofDays(10));
+                this.slaWarnAt = this.slaStartAt.plus(Duration.ofDays(8));
+                break;
+            case "URGENT":
+                this.dueAt = this.slaStartAt.plus(Duration.ofDays(5));
+                this.slaWarnAt = this.slaStartAt.plus(Duration.ofDays(4));;
+                break;
+            default:
+                break;
+        }
     }
 
     public void cancel() {

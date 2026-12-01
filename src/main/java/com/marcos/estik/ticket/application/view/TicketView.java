@@ -11,7 +11,8 @@ public record TicketView(
     TicketFacilityInfo facility,
     TicketSpecializationInfo specialization,
     List<TicketForwardedInfo> forwarded,
-    List<TicketAssigneedInfo> assigneeds
+    List<TicketAssigneedInfo> assigneeds,
+    TicketSlaPoliciesInfo slaPolicies
 ) {
     
 }

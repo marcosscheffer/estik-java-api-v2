@@ -2,6 +2,7 @@ package com.marcos.estik.notification.adapter.in.event;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -41,7 +42,7 @@ public class TicketEventListener {
         
         List<UUID> recipientsId = loadNotificationFindUserByRolesPort.execute(rolesId)
             .stream()
-            .filter(user -> user.specializationId().equals(event.specializationId()) )
+            .filter(user -> Objects.equals(user.specializationId(), event.specializationId()))
             .map(user -> user.id())
             .toList();
         

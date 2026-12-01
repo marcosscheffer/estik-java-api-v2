@@ -16,6 +16,7 @@ public record TicketResponse(
     TicketUserResponse regulator,
     List<TicketAssigneedsResponse> assigneeds,
     TicketSpecializationResponse specialization,
+    TicketSlaPoliciesResponse slaPolicies,
     String title,
     String description,
     StatusEnum status,

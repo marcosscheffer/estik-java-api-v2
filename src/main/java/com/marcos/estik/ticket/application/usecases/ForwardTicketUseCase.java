@@ -22,13 +22,16 @@ import com.marcos.estik.ticket.application.ports.out.LoadTicketFindUserByIdPort;
 import com.marcos.estik.ticket.application.ports.out.TicketEventPublisherPort;
 import com.marcos.estik.ticket.application.ports.out.TicketHistoryRepositoryPort;
 import com.marcos.estik.ticket.application.ports.out.TicketRepositoryPort;
+import com.marcos.estik.ticket.application.ports.out.TicketSlaPoliciesRepositoryPort;
 import com.marcos.estik.ticket.application.view.TicketForwardedInfo;
+import com.marcos.estik.ticket.application.view.TicketSlaPoliciesInfo;
 import com.marcos.estik.ticket.application.view.TicketUserInfo;
 import com.marcos.estik.ticket.application.view.TicketView;
 import com.marcos.estik.ticket.domain.Assigneed;
 import com.marcos.estik.ticket.domain.Forwarded;
 import com.marcos.estik.ticket.domain.Ticket;
 import com.marcos.estik.ticket.domain.TicketHistory;
+import com.marcos.estik.ticket.domain.TicketSlaPolicies;
 import com.marcos.estik.ticket.domain.enums.StatusEnum;
 import com.marcos.estik.ticket.domain.exception.ForwardedRoleInvalidException;
 import com.marcos.estik.ticket.domain.exception.TicketOwnerShipException;
@@ -40,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 public class ForwardTicketUseCase implements ForwardTicketPort {
     
     private final TicketRepositoryPort ticketRepositoryPort;
+    private final TicketSlaPoliciesRepositoryPort ticketSlaPoliciesRepositoryPort;
     private final LoadTicketFindUserByIdPort loadTicketFindUserByIdPort;
     private final TicketEventPublisherPort ticketEventPublisherPort;
     private final ForwardedRepositoryPort forwardedRepositoryPort;
@@ -54,7 +58,6 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
     @Transactional 
     public TicketView execute(UUID ticketId, ForwardCommand command, AuthenticatedUser principal) {
         Ticket ticket = ticketRepositoryPort.findTicketById(ticketId);
-
         if(!principal.has(PermissionEnum.TICKET_MANAGE)
             && !(principal.has(PermissionEnum.TICKET_SUPERVISOR)
                 && principal.specializationId() != null
@@ -65,10 +68,8 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
         }
 
         TicketHistory ticketHistory;
-
         List<Forwarded> oldForward = forwardedRepositoryPort.searchForwarded(ticket.getId());
         List<Assigneed> oldAssigneeds = assigneedRepositoryPort.searchAssigneed(ticket.getId());
-
         if (!oldForward.isEmpty()) {
             forwardedRepositoryPort.deleteAllByTicketId(ticket.getId());
         }
@@ -82,30 +83,24 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
             );
             ticket.reforward(command.priority(), principal.id());
             ticketHistory = TicketHistory.create(ticket.getId(), StatusEnum.REFORWARDED, ticket.getSpecializationId());
-
         } else {
             ticket.forward(command.priority(), principal.id());
             ticketHistory = TicketHistory.create(ticketId, StatusEnum.FORWARDED, ticket.getSpecializationId());
         }
+
+        TicketSlaPolicies slaPolicies = ticketSlaPoliciesRepositoryPort.existsByTicketId(ticketId)
+            ? ticketSlaPoliciesRepositoryPort.findByTicketId(ticketId)
+            : TicketSlaPolicies.created(ticket.getId(), ticket.getPriority());
+        ticketSlaPoliciesRepositoryPort.save(slaPolicies);
         ticketHistoryRepositoryPort.save(ticketHistory);
         ticketRepositoryPort.save(ticket);
-
         if (command.usersId().stream().anyMatch(id -> id.equals(ticket.getRequesterId()))) {
             throw new TicketOwnerShipException("ticket not be forwarded for requester");
         }
 
         List<Forwarded> usersForwarded = getUsersForwarded(command.usersId(), ticket.getId());
         usersForwarded.forEach(forwardedRepositoryPort::save);
-
-        ticketEventPublisherPort.execute(
-            new TicketForwardedNotifyEvent(
-                ticketId, 
-                ticket.getTitle(), 
-                ticket.getRequesterId(),
-                usersForwarded.stream().map(forwarded -> forwarded.getUserId()).toList(),
-                principal.id()
-            )
-        );
+        publishNotification(ticket, principal, usersForwarded);
 
         return new TicketView(
             ticket,
@@ -113,17 +108,21 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
             ticket.getRegulatorId() == null ? null : loadTicketFindUserByIdPort.execute(ticket.getRegulatorId()),
             loadTicketFindFacilityByIdPort.execute(ticket.getFacilityId()),
             ticket.getSpecializationId() == null ? null : loadTicketFindSpecializationByIdPort.execute(ticket.getSpecializationId()),
-            usersForwarded.stream()
+            toForwardedInfos(usersForwarded),
+            List.of(),
+            getSlaPoliciesInfo(slaPolicies)
+        );
+    }
+
+    private List<TicketForwardedInfo> toForwardedInfos(List<Forwarded> usersForwarded) {
+        return usersForwarded.stream()
             .map(
                 userForwarded -> new TicketForwardedInfo(
                     userForwarded.getId(),
                     loadTicketFindUserByIdPort.execute(userForwarded.getUserId())
-                )   
-            ).toList(),
-            List.of()
-        );
+                )
+            ).toList();
     }
-
 
     private List<Forwarded> getUsersForwarded(List<UUID> usersId, UUID ticketId) {
         Set<UUID> recipientsRole = loadTicketFindPermissionByPermissionPort.execute(
@@ -131,13 +130,11 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
                 PermissionEnum.grantedBy(PermissionEnum.TICKET_WORK)
             )
         );
-
         List<TicketUserInfo> users = usersId
             .stream()
             .distinct()
             .map(userId -> loadTicketFindUserByIdPort.execute(userId))
             .toList();
-
         if (users.stream().anyMatch(userInfo -> !recipientsRole.contains(userInfo.roleId()))) {
             throw new ForwardedRoleInvalidException("User permission invalid");
         }
@@ -147,5 +144,28 @@ public class ForwardTicketUseCase implements ForwardTicketPort {
             .map(user -> Forwarded.create(user.id(), ticketId))
             .toList();
     }
-    
+
+    private void publishNotification(Ticket ticket, AuthenticatedUser principal, List<Forwarded> usersForwarded) {
+        ticketEventPublisherPort.execute(
+            new TicketForwardedNotifyEvent(
+                ticket.getId(), 
+                ticket.getTitle(), 
+                ticket.getRequesterId(),
+                usersForwarded.stream().map(forwarded -> forwarded.getUserId()).toList(),
+                principal.id()
+            )
+        );
+    }
+
+    private TicketSlaPoliciesInfo getSlaPoliciesInfo(TicketSlaPolicies slaPolicies) {
+        return new TicketSlaPoliciesInfo(
+            slaPolicies.getId(),
+            slaPolicies.getSlaStartAt(),
+            slaPolicies.getSlaWarnAt(),
+            slaPolicies.getDueAt(),
+            slaPolicies.getResolvedAt(),
+            slaPolicies.getCancelledAt(),
+            slaPolicies.getPolicies()
+        );
+    }
 }
