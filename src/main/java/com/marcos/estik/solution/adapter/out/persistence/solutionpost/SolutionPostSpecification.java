@@ -9,7 +9,7 @@ public final class SolutionPostSpecification {
     public static Specification<SolutionPostEntity> titleContain(String title) {
         return title.isEmpty() || title == null 
             ? Specification.unrestricted()
-            : (root, q, cb) -> cb.like(root.get("title"), "%" + title + "%");
+            : (root, q, cb) -> cb.like(cb.lower(root.get("title")), "%" + title.toLowerCase() + "%");
     }
 
     public static Specification<SolutionPostEntity> specializationIs(UUID specializationId) {

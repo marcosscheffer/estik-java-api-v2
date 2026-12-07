@@ -22,6 +22,6 @@ public final class ComputerSpecification {
     public static Specification<ComputerEntity> nameContain(String name) {
         return (name == null || name.isBlank())
             ? Specification.unrestricted()
-            : (root, q, cb) -> cb.like(root.get("name"), "%" + name + "%");
+            : (root, q, cb) -> cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
     }
 }

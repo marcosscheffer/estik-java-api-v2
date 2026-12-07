@@ -9,13 +9,13 @@ public final class ItemSpecification {
     public static Specification<ItemEntity> nameContain(String name) {
         return (name == null || name.isBlank())
             ? Specification.unrestricted()
-            : (root, q, cb) -> cb.like(root.get("name"), "%" + name + "%");
+            : (root, q, cb) -> cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
     }
 
     public static Specification<ItemEntity> skuContain(String sku) {
         return (sku == null || sku.isBlank())
             ? Specification.unrestricted()
-            : (root, q, cb) -> cb.like(root.get("code"), "%" + sku + "%");
+            : (root, q, cb) -> cb.like(cb.lower(root.get("code")), "%" + sku.toLowerCase() + "%");
     }
 
     public static Specification<ItemEntity> categoryIs(UUID categoryId) {
