@@ -10,6 +10,8 @@ public record StockMovementSummaryResponse(
     TypeMovementEnum type,
     StockFacilityResponse facilitySource,
     StockFacilityResponse facilityDestination,
+    StockDepartamentResponse departamentSource,
+    StockDepartamentResponse departamentDestination,
     StockItemResponse item,
     Long quantity,
     Instant createdAt

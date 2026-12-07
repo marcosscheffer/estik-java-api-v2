@@ -25,9 +25,9 @@ public enum PermissionEnum {
             case TICKET_SUPERVISOR -> EnumSet.of(TICKET_WORK, TICKET_OPEN);
             case TICKET_MANAGE -> EnumSet.of(TICKET_OPEN, TICKET_WORK, TICKET_SUPERVISOR);
             
-            case STOCK_MANAGE -> EnumSet.of(STOCK_READ);
+            case STOCK_MANAGE -> EnumSet.of(STOCK_READ, FACILITY_MANAGE);
 
-            case COMPUTER_MANAGE -> EnumSet.of(COMPUTER_READ);
+            case COMPUTER_MANAGE -> EnumSet.of(COMPUTER_READ, FACILITY_MANAGE);
 
             case SOLUTION_WORK -> EnumSet.of(SOLUTION_READ);
             case SOLUTION_MANAGE -> EnumSet.of(SOLUTION_WORK, SOLUTION_READ);
