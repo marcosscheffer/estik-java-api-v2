@@ -85,4 +85,9 @@ public class User {
         this.specializationId = specializationId;
         this.updatedAt = Instant.now();
     }
+
+    public void changePassword(String password) {
+        this.password = password;
+        this.updatedAt = Instant.now();
+    }
 }

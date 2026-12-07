@@ -1,0 +1,9 @@
+package com.marcos.estik.auth.application.port.out;
+
+import java.util.UUID;
+
+public interface LoadAuthFindUserByEmailPort {
+    
+    UUID execute(String email);
+    
+}

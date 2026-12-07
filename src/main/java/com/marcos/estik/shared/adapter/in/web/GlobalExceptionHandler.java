@@ -8,24 +8,33 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.marcos.estik.auth.domain.exception.InvalidCredentialsException;
 import com.marcos.estik.auth.domain.exception.InvalidRefreshTokenException;
+import com.marcos.estik.auth.domain.exception.ResetPasswordTokenInvalidException;
 import com.marcos.estik.auth.domain.exception.UserInactiveException;
 import com.marcos.estik.category.domain.exception.MinimumInvalidException;
 import com.marcos.estik.chat.domain.exception.ChatForbiddenException;
+import com.marcos.estik.chat.domain.exception.MessageNotUpdatableException;
+import com.marcos.estik.chat.domain.exception.ParticipantAlreadyExistsException;
+import com.marcos.estik.files.domain.exception.FileLinkInvalidException;
 import com.marcos.estik.files.domain.exception.FileMimeTypeInvalidException;
 import com.marcos.estik.notification.domain.exception.NotificationNotBelongException;
 import com.marcos.estik.notification.domain.exception.NotificationNotFoundException;
 import com.marcos.estik.shared.domain.exception.DomainCannotMovedException;
+import com.marcos.estik.shared.domain.exception.UnexpectedErrorException;
 import com.marcos.estik.solution.domain.exception.SolutionForbiddenException;
 import com.marcos.estik.stock.domain.exception.QuantityMovementInvalidException;
 import com.marcos.estik.ticket.domain.exception.ForwardedRoleInvalidException;
@@ -46,6 +55,79 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResetPasswordTokenInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleResetPasswordTokenInvalid(
+        ResetPasswordTokenInvalidException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(FileLinkInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleFileLinkInvalid(
+        FileLinkInvalidException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MessageNotUpdatableException.class)
+    public ResponseEntity<ErrorResponse> handleMessageNotUpdatable(
+        MessageNotUpdatableException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ParticipantAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleParticipantAlreadyExists(
+        ParticipantAlreadyExistsException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnexpectedErrorException.class)
+    public ResponseEntity<ErrorResponse> handleUnexpectedError(
+        UnexpectedErrorException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+        MaxUploadSizeExceededException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONTENT_TOO_LARGE, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestPart(
+        MissingServletRequestPartException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestParameter(
+        MissingServletRequestParameterException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMediaTypeNotSupported(
+        HttpMediaTypeNotSupportedException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(
         InvalidCredentialsException exception, 

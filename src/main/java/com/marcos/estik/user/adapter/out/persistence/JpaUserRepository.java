@@ -20,4 +20,6 @@ public interface JpaUserRepository extends JpaRepository<UserEntity, UUID>, JpaS
 
     List<UserEntity> findByRoleIdIn(Collection<UUID> ids);
 
+    Optional<UserEntity> findByEmail(String email);
+
 }

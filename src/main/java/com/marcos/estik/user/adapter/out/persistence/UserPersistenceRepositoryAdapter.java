@@ -78,4 +78,11 @@ public class UserPersistenceRepositoryAdapter implements UserRepositoryPort {
     public List<User> findByRoles(List<UUID> ids) {
         return jpaUserRepository.findByRoleIdIn(ids).stream().map(userPersistenceMapper::toDomain).toList();
     }
+
+    @Override
+    public User findByEmail(String email) {
+        return userPersistenceMapper.toDomain(
+            jpaUserRepository.findByEmail(email).orElseThrow(EntityNotFoundException::new)
+        );
+    }
 }
