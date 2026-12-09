@@ -8,7 +8,6 @@ import com.marcos.estik.auth.application.port.in.ResetPasswordPort;
 import com.marcos.estik.auth.application.port.out.LoadAuthResetUserPasswordPort;
 import com.marcos.estik.auth.application.port.out.PasswordEncodePort;
 import com.marcos.estik.auth.domain.ForgotPassword;
-import com.marcos.estik.auth.domain.exception.ResetPasswordTokenInvalidException;
 import com.marcos.estik.shared.adapter.in.web.HashText;
 
 import lombok.RequiredArgsConstructor;
@@ -27,10 +26,7 @@ public class ResetPasswordUseCase implements ResetPasswordPort {
         ForgotPassword forgotPassword = forgotPasswordRepository.findByToken(
             HashText.hash(token)
         );
-        if (forgotPassword.getExpiresAt().isBefore(forgotPassword.getCreatedAt())) {
-            throw new ResetPasswordTokenInvalidException("token invalid");
-        }
-
+        forgotPassword.verifyExpires();
         String password = passwordEncoder.encode(newPassword);
         loadAuthResetUserPasswordPort.execute(forgotPassword.getUserId(), password);
     }

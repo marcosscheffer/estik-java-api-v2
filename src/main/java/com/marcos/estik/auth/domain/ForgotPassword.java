@@ -3,6 +3,8 @@ package com.marcos.estik.auth.domain;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.marcos.estik.auth.domain.exception.ResetPasswordTokenInvalidException;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -23,5 +25,11 @@ public class ForgotPassword {
             Instant.now(),
             Instant.now().plusSeconds(300)
         );
+    }
+
+    public void verifyExpires() {
+        if (Instant.now().isAfter(this.expiresAt)) {
+            throw new ResetPasswordTokenInvalidException("token invalid");
+        }
     }
 }
