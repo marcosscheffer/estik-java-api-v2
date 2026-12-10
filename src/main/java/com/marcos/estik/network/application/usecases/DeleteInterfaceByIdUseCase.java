@@ -1,11 +1,11 @@
-package com.marcos.estik.network.application.ports.usecases;
+package com.marcos.estik.network.application.usecases;
 
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
 import com.marcos.estik.network.application.ports.in.DeleteInterfaceByIdPort;
-import com.marcos.estik.network.application.ports.out.InterfaceRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkInterfaceRepositoryPort;
 
 import lombok.RequiredArgsConstructor;
 
@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class DeleteInterfaceByIdUseCase implements DeleteInterfaceByIdPort {
 
-    private final InterfaceRepositoryPort interfaceRepositoryPort;
+    private final NetworkInterfaceRepositoryPort interfaceRepositoryPort;
 
     @Override
     public void execute(UUID id) {

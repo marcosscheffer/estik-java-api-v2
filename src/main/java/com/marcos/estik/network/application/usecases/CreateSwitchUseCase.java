@@ -1,4 +1,4 @@
-package com.marcos.estik.network.application.ports.usecases;
+package com.marcos.estik.network.application.usecases;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.marcos.estik.network.application.command.CreateSwitchCommand;
 import com.marcos.estik.network.application.ports.in.CreateSwitchPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindFacilityByidPort;
-import com.marcos.estik.network.application.ports.out.SwitchPortRepositoryPort;
-import com.marcos.estik.network.application.ports.out.SwitchRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkSwitchPortRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkSwitchRepositoryPort;
 import com.marcos.estik.network.application.view.NetworkFacilityInfo;
 import com.marcos.estik.network.application.view.NetworkSwitchPortInfo;
 import com.marcos.estik.network.application.view.NetworkSwitchView;
@@ -23,8 +23,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class CreateSwitchUseCase implements CreateSwitchPort {
 
-    private final SwitchRepositoryPort switchRepositoryPort;
-    private final SwitchPortRepositoryPort switchPortRepositoryPort;
+    private final NetworkSwitchRepositoryPort switchRepositoryPort;
+    private final NetworkSwitchPortRepositoryPort switchPortRepositoryPort;
     private final LoadNetworkFindFacilityByidPort loadNetworkFindFacilityByidPort;
 
     @Override
@@ -44,13 +44,16 @@ public class CreateSwitchUseCase implements CreateSwitchPort {
         switchRepositoryPort.save(networkSwitch);
         ports.forEach(port -> switchPortRepositoryPort.save(port));
         return new NetworkSwitchView(
-            networkSwitch,
+            networkSwitch.getId(),
+            networkSwitch.getName(),
+            networkSwitch.getQuantityPorts(),
+            networkSwitch.getCreatedAt(),
             facility,
             ports.stream().map(this::toPortInfo).toList()
         );
     }
 
     private NetworkSwitchPortInfo toPortInfo(NetworkSwitchPort port) {
-        return new NetworkSwitchPortInfo(port.getId(), port.getPort(), null);
+        return new NetworkSwitchPortInfo(port.getId(), port.getPort(), null, null);
     }
 }

@@ -6,11 +6,11 @@ import com.marcos.estik.network.domain.NetworkSwitch;
 import com.marcos.estik.shared.application.pagination.PageQuery;
 import com.marcos.estik.shared.application.pagination.PageResult;
 
-public interface SwitchRepositoryPort {
+public interface NetworkSwitchRepositoryPort {
     
     NetworkSwitch findById(UUID id);
 
-    PageResult<NetworkSwitch> search(String name, PageQuery page);
+    PageResult<NetworkSwitch> search(String name, UUID facilityId, PageQuery page);
 
     NetworkSwitch save(NetworkSwitch networkSwitch);
 

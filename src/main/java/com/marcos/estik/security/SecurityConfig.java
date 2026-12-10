@@ -172,8 +172,20 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/specializations"
                 ).hasAuthority("SYSTEM_MANAGE")
+                
+                // endpoint network permissions
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/networks/**"
+                ).hasAuthority("NETWORK_READ")
+
+                .requestMatchers(
+                    "/networks/**"
+                ).hasAuthority("NETWORK_MANAGE")
 
                 .anyRequest().denyAll()
+
                 
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

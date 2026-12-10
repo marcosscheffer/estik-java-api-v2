@@ -2,16 +2,15 @@ package com.marcos.estik.network.application.ports.out;
 
 import java.util.UUID;
 
-import com.marcos.estik.network.domain.NetworkConnectionEnum;
 import com.marcos.estik.network.domain.NetworkInterface;
 import com.marcos.estik.shared.application.pagination.PageQuery;
 import com.marcos.estik.shared.application.pagination.PageResult;
 
-public interface InterfaceRepositoryPort {
+public interface NetworkInterfaceRepositoryPort {
     
     NetworkInterface findById(UUID id);
 
-    PageResult<NetworkInterface> search(String equipament, NetworkConnectionEnum connection, PageQuery page);
+    PageResult<NetworkInterface> search(String equipament, PageQuery page);
 
     NetworkInterface save(NetworkInterface networkInterface);
 

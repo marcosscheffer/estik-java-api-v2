@@ -13,6 +13,8 @@ public enum PermissionEnum {
 
     COMPUTER_READ, COMPUTER_MANAGE,
 
+    NETWORK_READ, NETWORK_MANAGE,
+
     FACILITY_MANAGE,
 
     USER_MANAGE,
@@ -27,10 +29,15 @@ public enum PermissionEnum {
             
             case STOCK_MANAGE -> EnumSet.of(STOCK_READ, FACILITY_MANAGE);
 
+            case NETWORK_READ -> EnumSet.of(FACILITY_MANAGE);
+            case NETWORK_MANAGE -> EnumSet.of(NETWORK_READ, FACILITY_MANAGE);
+
             case COMPUTER_MANAGE -> EnumSet.of(COMPUTER_READ, FACILITY_MANAGE);
 
             case SOLUTION_WORK -> EnumSet.of(SOLUTION_READ);
             case SOLUTION_MANAGE -> EnumSet.of(SOLUTION_WORK, SOLUTION_READ);
+
+
 
             case SYSTEM_MANAGE -> EnumSet.of(
                 TICKET_OPEN, 
@@ -40,6 +47,8 @@ public enum PermissionEnum {
                 SOLUTION_READ,
                 SOLUTION_WORK,
                 SOLUTION_MANAGE,
+                NETWORK_MANAGE,
+                NETWORK_READ,
                 STOCK_READ, 
                 STOCK_MANAGE,
                 COMPUTER_READ, 

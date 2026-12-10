@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import com.marcos.estik.network.domain.NetworkSwitchPort;
 
-public interface SwitchPortRepositoryPort {
+public interface NetworkSwitchPortRepositoryPort {
     
     NetworkSwitchPort findById(UUID id);
 

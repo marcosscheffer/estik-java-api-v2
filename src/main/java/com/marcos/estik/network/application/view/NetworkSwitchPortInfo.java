@@ -5,6 +5,7 @@ import java.util.UUID;
 public record NetworkSwitchPortInfo(
     UUID id,
     Integer port,
+    NetworkSwitchInfo networkSwitch,
     NetworkInterfaceView networkInterface
 ) {
 

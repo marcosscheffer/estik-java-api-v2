@@ -1,4 +1,4 @@
-package com.marcos.estik.network.application.ports.usecases;
+package com.marcos.estik.network.application.usecases;
 
 import java.util.UUID;
 
@@ -6,10 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.marcos.estik.network.application.ports.in.FindSwitchByIdPort;
-import com.marcos.estik.network.application.ports.out.InterfaceRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkInterfaceRepositoryPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindComputerByIdPort;
-import com.marcos.estik.network.application.ports.out.SwitchPortRepositoryPort;
-import com.marcos.estik.network.application.ports.out.SwitchRepositoryPort;
+import com.marcos.estik.network.application.ports.out.LoadNetworkFindFacilityByidPort;
+import com.marcos.estik.network.application.ports.out.NetworkSwitchPortRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkSwitchRepositoryPort;
 import com.marcos.estik.network.application.view.NetworkInterfaceView;
 import com.marcos.estik.network.application.view.NetworkSwitchPortInfo;
 import com.marcos.estik.network.application.view.NetworkSwitchView;
@@ -23,9 +24,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FindSwitchByIdUseCase implements FindSwitchByIdPort {
     
-    private final SwitchRepositoryPort switchRepositoryPort;
-    private final SwitchPortRepositoryPort switchPortRepositoryPort;
-    private final InterfaceRepositoryPort interfaceRepositoryPort;
+    private final NetworkSwitchRepositoryPort switchRepositoryPort;
+    private final NetworkSwitchPortRepositoryPort switchPortRepositoryPort;
+    private final NetworkInterfaceRepositoryPort interfaceRepositoryPort;
+    private final LoadNetworkFindFacilityByidPort loadNetworkFindFacilityByidPort;
     private final LoadNetworkFindComputerByIdPort loadNetworkFindComputerByIdPort;
 
     @Override
@@ -33,7 +35,11 @@ public class FindSwitchByIdUseCase implements FindSwitchByIdPort {
     public NetworkSwitchView execute(UUID id) {
         NetworkSwitch networkSwitch = switchRepositoryPort.findById(id);
         return new NetworkSwitchView(
-            networkSwitch,
+            networkSwitch.getId(),
+            networkSwitch.getName(),
+            networkSwitch.getQuantityPorts(),
+            networkSwitch.getCreatedAt(),
+            loadNetworkFindFacilityByidPort.execute(networkSwitch.getFacilityId()),
             switchPortRepositoryPort.findBySwitchId(id).stream().map(this::toPortInfo).toList()
         );
     }
@@ -41,23 +47,25 @@ public class FindSwitchByIdUseCase implements FindSwitchByIdPort {
     private NetworkSwitchPortInfo toPortInfo(NetworkSwitchPort port) {
         return new NetworkSwitchPortInfo(
             port.getId(), 
-            port.getPort(), 
+            port.getPort(),
+            null,
             getInterfaceView(port.getId())
         );
     }
 
     private NetworkInterfaceView getInterfaceView(UUID portId) {
         NetworkInterface networkInterface = interfaceRepositoryPort.findByPortId(portId);
-        return new NetworkInterfaceView(
+        return networkInterface == null ? null : new NetworkInterfaceView(
             networkInterface.getId(),
-            loadNetworkFindComputerByIdPort.execute(networkInterface.getComputerId()),
+            networkInterface.getComputerId() == null ? null : loadNetworkFindComputerByIdPort.execute(networkInterface.getComputerId()),
+            null,
             networkInterface.getEquipament(),
-            networkInterface.getConnection(),
             networkInterface.getRamal(),
             networkInterface.getMac(),
             networkInterface.getIp(),
-            networkInterface.getCreatedAt(),
-            networkInterface.getUpdatedAt()
+            networkInterface.getPoint(),
+            networkInterface.getCreatedAt()
         );
     }
+
 }

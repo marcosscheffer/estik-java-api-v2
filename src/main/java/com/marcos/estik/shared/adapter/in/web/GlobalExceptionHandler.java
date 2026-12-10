@@ -31,6 +31,10 @@ import com.marcos.estik.chat.domain.exception.MessageNotUpdatableException;
 import com.marcos.estik.chat.domain.exception.ParticipantAlreadyExistsException;
 import com.marcos.estik.files.domain.exception.FileLinkInvalidException;
 import com.marcos.estik.files.domain.exception.FileMimeTypeInvalidException;
+import com.marcos.estik.network.domain.exception.EquipamentInvalidException;
+import com.marcos.estik.network.domain.exception.PortAlreadyInUseException;
+import com.marcos.estik.network.domain.exception.QuantityPortsSwitchInvalidException;
+import com.marcos.estik.network.domain.exception.SwitchInUseException;
 import com.marcos.estik.notification.domain.exception.NotificationNotBelongException;
 import com.marcos.estik.notification.domain.exception.NotificationNotFoundException;
 import com.marcos.estik.shared.domain.exception.DomainCannotMovedException;
@@ -126,6 +130,39 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, exception.getMessage(), request);
+    } 
+
+    @ExceptionHandler(EquipamentInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleEquipamentInvalid(
+        EquipamentInvalidException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(QuantityPortsSwitchInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleQuantityPortsSwitchInvalid(
+        QuantityPortsSwitchInvalidException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+    
+    
+    @ExceptionHandler(SwitchInUseException.class)
+    public ResponseEntity<ErrorResponse> handleSwitchInUse(
+        SwitchInUseException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(PortAlreadyInUseException.class)
+    public ResponseEntity<ErrorResponse> handlePortAlreadyInUse(
+        PortAlreadyInUseException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
