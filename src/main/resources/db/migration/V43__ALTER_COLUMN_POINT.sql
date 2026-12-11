@@ -1,0 +1,1 @@
+ALTER TABLE network_interfaces ALTER COLUMN point DROP NOT NULL;
