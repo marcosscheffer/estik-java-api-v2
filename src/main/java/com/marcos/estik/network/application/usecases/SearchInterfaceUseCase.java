@@ -1,5 +1,7 @@
 package com.marcos.estik.network.application.usecases;
 
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +34,18 @@ public class SearchInterfaceUseCase implements SearchInterfacePort {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResult<NetworkInterfaceView> execute(String equipament, PageQuery page) {
+    public PageResult<NetworkInterfaceView> execute(
+        String equipament, 
+        UUID computerId, 
+        String ip, 
+        String mac, 
+        PageQuery page
+    ) {
         PageResult<NetworkInterface> networkInterfaces = interfaceRepositoryPort.search(
             equipament, 
+            computerId,
+            ip,
+            mac,
             page
         );
 

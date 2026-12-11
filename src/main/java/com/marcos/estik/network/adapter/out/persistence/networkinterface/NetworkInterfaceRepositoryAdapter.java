@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 
 import com.marcos.estik.network.application.ports.out.NetworkInterfaceRepositoryPort;
@@ -30,9 +31,16 @@ public class NetworkInterfaceRepositoryAdapter implements NetworkInterfaceReposi
     }
 
     @Override
-    public PageResult<NetworkInterface> search(String equipament, PageQuery page) {
-        Page<NetworkInterfaceEntity> networkInterfaces = jpaNetworkInterfaceRepository.findByEquipamentContainingIgnoreCase(
-            equipament,
+    public PageResult<NetworkInterface> search(String equipament, UUID computerId, String ip, String mac, PageQuery page) {
+        Specification<NetworkInterfaceEntity> spec = Specification.allOf(
+            NetworkInterfaceSpecification.equipamentContain(equipament),
+            NetworkInterfaceSpecification.computerIs(computerId),
+            NetworkInterfaceSpecification.ipContain(ip),
+            NetworkInterfaceSpecification.macContain(mac)
+        );
+
+        Page<NetworkInterfaceEntity> networkInterfaces = jpaNetworkInterfaceRepository.findAll(
+            spec,
             PageRequest.of(page.page(), page.size())
         );
         

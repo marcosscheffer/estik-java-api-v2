@@ -10,7 +10,7 @@ public interface NetworkInterfaceRepositoryPort {
     
     NetworkInterface findById(UUID id);
 
-    PageResult<NetworkInterface> search(String equipament, PageQuery page);
+    PageResult<NetworkInterface> search(String equipament, UUID computerId, String ip, String mac, PageQuery page);
 
     NetworkInterface save(NetworkInterface networkInterface);
 

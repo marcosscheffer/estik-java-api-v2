@@ -20,6 +20,7 @@ public interface NetworkSwitchWebMapper {
     CreateSwitchCommand toCommand(CreateSwitchRequest request);
 
     @Mapping(target = "networkSwitch", ignore = true)
+    @Mapping(target = "port", ignore = true)
     NetworkInterfaceSummaryResponse toInterfaceSummaryResponse(NetworkInterfaceView networkInterface);
 
 }

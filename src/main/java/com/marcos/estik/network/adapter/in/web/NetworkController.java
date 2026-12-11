@@ -134,11 +134,17 @@ public class NetworkController {
     @GetMapping("/interfaces")
     public ResponseEntity<PageResult<NetworkInterfaceSummaryResponse>> searchNetworkInterface(
         @RequestParam(defaultValue = "") String equipament,
+        @RequestParam(required = false) UUID computerId,
+        @RequestParam(defaultValue = "") String ip,
+        @RequestParam(defaultValue = "") String mac,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size
     ) {
         PageResult<NetworkInterfaceView> networkInterfaces = searchInterfacePort.execute(
-            equipament, 
+            equipament,
+            computerId,
+            ip,
+            mac,
             new PageQuery(page, size)
         );
 
