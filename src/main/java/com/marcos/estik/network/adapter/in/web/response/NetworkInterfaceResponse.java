@@ -6,12 +6,13 @@ import java.util.UUID;
 public record NetworkInterfaceResponse(
     UUID id,
     NetworkComputerResponse computer,
+    NetworkDeviceSummaryResponse linkedDevice,
     String equipament,
     String ramal,
     String mac,
     String point,
     String ip,
-    NetworkSwitchPortSummaryResponse networkSwitchPort,
+    NetworkDevicePortSummaryResponse networkDevicePort,
     Instant createdAt
 ) {
 

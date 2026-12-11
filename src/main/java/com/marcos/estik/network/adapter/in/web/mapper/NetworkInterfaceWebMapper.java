@@ -14,8 +14,8 @@ public interface NetworkInterfaceWebMapper {
 
     NetworkInterfaceResponse toResponse(NetworkInterfaceView networkInterface);
 
-    @Mapping(target = "networkSwitch", source = "networkSwitchPort.networkSwitch")
-    @Mapping(target = "port", source = "networkSwitchPort.port")
+    @Mapping(target = "networkDevice", source = "networkDevicePort.networkDevice")
+    @Mapping(target = "port", source = "networkDevicePort.port")
     NetworkInterfaceSummaryResponse toSummaryResponse(NetworkInterfaceView networkInterfaceView);
 
     CreateInterfaceCommand toCommand(CreateInterfaceRequest request);

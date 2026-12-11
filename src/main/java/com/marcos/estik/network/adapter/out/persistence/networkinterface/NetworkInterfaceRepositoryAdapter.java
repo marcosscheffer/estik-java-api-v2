@@ -62,7 +62,7 @@ public class NetworkInterfaceRepositoryAdapter implements NetworkInterfaceReposi
 
     @Override
     public NetworkInterface findByPortId(UUID portId) {
-        NetworkInterfaceEntity networkInterfaceEntity = jpaNetworkInterfaceRepository.findByNetworkSwitchPortId(portId).orElse(null);
+        NetworkInterfaceEntity networkInterfaceEntity = jpaNetworkInterfaceRepository.findByNetworkDevicePortId(portId).orElse(null);
         return networkInterfaceEntity == null ? null : networkInterfacePersistenceMapper.toDomain(networkInterfaceEntity);
     }
 

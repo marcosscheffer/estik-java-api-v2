@@ -23,8 +23,12 @@ public class NetworkInterfaceEntity {
     @Column(name = "computer_id")
     private UUID computerId;
 
-    @Column(name = "network_switch_port_id")
-    private UUID networkSwitchPortId;
+    @Column(name = "network_device_port_id")
+    private UUID networkDevicePortId;
+
+    @Column(name = "linked_device_id")
+    private UUID linkedDeviceId;
+    
     private String equipament;
     private String ramal;
     private String mac;

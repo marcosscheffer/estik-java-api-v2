@@ -4,7 +4,8 @@ import java.util.UUID;
 
 public record CreateInterfaceCommand(
     UUID computerId,
-    UUID networkSwitchPortId,
+    UUID networkDevicePortId,
+    UUID linkedDeviceId,
     String equipament,
     String ramal,
     String mac,

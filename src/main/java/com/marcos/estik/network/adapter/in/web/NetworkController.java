@@ -9,23 +9,23 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.marcos.estik.network.adapter.in.web.mapper.NetworkInterfaceWebMapper;
-import com.marcos.estik.network.adapter.in.web.mapper.NetworkSwitchWebMapper;
+import com.marcos.estik.network.adapter.in.web.mapper.NetworkDeviceWebMapper;
 import com.marcos.estik.network.adapter.in.web.request.CreateInterfaceRequest;
-import com.marcos.estik.network.adapter.in.web.request.CreateSwitchRequest;
+import com.marcos.estik.network.adapter.in.web.request.CreateDeviceRequest;
 import com.marcos.estik.network.adapter.in.web.response.NetworkInterfaceResponse;
 import com.marcos.estik.network.adapter.in.web.response.NetworkInterfaceSummaryResponse;
-import com.marcos.estik.network.adapter.in.web.response.NetworkSwitchResponse;
-import com.marcos.estik.network.adapter.in.web.response.NetworkSwitchSummaryResponse;
+import com.marcos.estik.network.adapter.in.web.response.NetworkDeviceResponse;
+import com.marcos.estik.network.adapter.in.web.response.NetworkDeviceSummaryResponse;
 import com.marcos.estik.network.application.ports.in.CreateInterfacePort;
-import com.marcos.estik.network.application.ports.in.CreateSwitchPort;
+import com.marcos.estik.network.application.ports.in.CreateDevicePort;
 import com.marcos.estik.network.application.ports.in.DeleteInterfaceByIdPort;
-import com.marcos.estik.network.application.ports.in.DeleteSwitchByIdPort;
+import com.marcos.estik.network.application.ports.in.DeleteDeviceByIdPort;
 import com.marcos.estik.network.application.ports.in.FindInterfaceByIdPort;
-import com.marcos.estik.network.application.ports.in.FindSwitchByIdPort;
+import com.marcos.estik.network.application.ports.in.FindDeviceByIdPort;
 import com.marcos.estik.network.application.ports.in.SearchInterfacePort;
-import com.marcos.estik.network.application.ports.in.SearchSwitchPort;
+import com.marcos.estik.network.application.ports.in.SearchDevicePort;
 import com.marcos.estik.network.application.view.NetworkInterfaceView;
-import com.marcos.estik.network.application.view.NetworkSwitchView;
+import com.marcos.estik.network.application.view.NetworkDeviceView;
 import com.marcos.estik.shared.application.pagination.PageQuery;
 import com.marcos.estik.shared.application.pagination.PageResult;
 
@@ -45,64 +45,64 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class NetworkController {
 
-    private final CreateSwitchPort createSwitchPort;
-    private final FindSwitchByIdPort findSwitchByIdPort;
-    private final SearchSwitchPort searchSwitchPort;
-    private final DeleteSwitchByIdPort deleteSwitchByIdPort;
+    private final CreateDevicePort createDevicePort;
+    private final FindDeviceByIdPort findDeviceByIdPort;
+    private final SearchDevicePort searchDevicePort;
+    private final DeleteDeviceByIdPort deleteDeviceByIdPort;
     private final CreateInterfacePort createInterfacePort;
     private final FindInterfaceByIdPort findInterfaceByIdPort;
     private final SearchInterfacePort searchInterfacePort;
     private final DeleteInterfaceByIdPort deleteInterfaceByIdPort;
-    private final NetworkSwitchWebMapper networkSwitchWebMapper;
+    private final NetworkDeviceWebMapper networkDeviceWebMapper;
     private final NetworkInterfaceWebMapper networkInterfaceWebMapper;
     
-    @PostMapping("/switchs")
-    public ResponseEntity<NetworkSwitchResponse> createSwitch(
-        @RequestBody @Valid CreateSwitchRequest request,
+    @PostMapping("/devices")
+    public ResponseEntity<NetworkDeviceResponse> createdevice(
+        @RequestBody @Valid CreateDeviceRequest request,
         UriComponentsBuilder uriBuilder
     ) {
-        NetworkSwitchView networkSwitch = createSwitchPort.execute(networkSwitchWebMapper.toCommand(request));
+        NetworkDeviceView networkDevice = createDevicePort.execute(networkDeviceWebMapper.toCommand(request));
         URI uri = uriBuilder
-            .path("/networks/switchs/{id}")
-            .buildAndExpand(networkSwitch.id())
+            .path("/networks/devices/{id}")
+            .buildAndExpand(networkDevice.id())
             .toUri();
 
         return ResponseEntity.created(uri).body(
-            networkSwitchWebMapper.toResponse(networkSwitch)
+            networkDeviceWebMapper.toResponse(networkDevice)
         );
     }
 
-    @GetMapping("/switchs/{id}")
-    public ResponseEntity<NetworkSwitchResponse> getNetworkSwitch(
+    @GetMapping("/devices/{id}")
+    public ResponseEntity<NetworkDeviceResponse> getNetworkDevice(
         @PathVariable UUID id
     ) {
-        NetworkSwitchView networkSwitch = findSwitchByIdPort.execute(id);
-        return ResponseEntity.ok(networkSwitchWebMapper.toResponse(networkSwitch));
+        NetworkDeviceView networkDevice = findDeviceByIdPort.execute(id);
+        return ResponseEntity.ok(networkDeviceWebMapper.toResponse(networkDevice));
     }
 
-    @GetMapping("/switchs")
-    public ResponseEntity<PageResult<NetworkSwitchSummaryResponse>> searchSwitch(
+    @GetMapping("/devices")
+    public ResponseEntity<PageResult<NetworkDeviceSummaryResponse>> searchDevice(
         @RequestParam(defaultValue = "") String name,
         @RequestParam(required = false) UUID facilityId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size
     ) {
-        PageResult<NetworkSwitchView> networkSwitchs = searchSwitchPort.execute(
+        PageResult<NetworkDeviceView> networkDevices = searchDevicePort.execute(
             name, 
             facilityId, 
             new PageQuery(page, size)
         );
 
         return ResponseEntity.ok(
-            networkSwitchs.map(networkSwitchWebMapper::toSummaryResponse)
+            networkDevices.map(networkDeviceWebMapper::toSummaryResponse)
         );
     }
 
-    @DeleteMapping("/switchs/{id}")
-    public ResponseEntity<Void> deleteSwitch(
+    @DeleteMapping("/devices/{id}")
+    public ResponseEntity<Void> deleteDevice(
         @PathVariable UUID id
     ) {
-        deleteSwitchByIdPort.execute(id);
+        deleteDeviceByIdPort.execute(id);
         return ResponseEntity.noContent().build();
     }
 

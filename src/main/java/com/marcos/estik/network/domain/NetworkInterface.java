@@ -13,7 +13,8 @@ import lombok.Getter;
 public class NetworkInterface {
     private UUID id;
     private UUID computerId;
-    private UUID networkSwitchPortId;
+    private UUID linkedDeviceId;
+    private UUID networkDevicePortId;
     private String equipament;
     private String ramal;
     private String mac;
@@ -23,7 +24,8 @@ public class NetworkInterface {
 
     public static NetworkInterface create(
         UUID computerId,
-        UUID networkSwitchPortId,
+        UUID linkedDeviceId,
+        UUID networkDevicePortId,
         String equipament,
         String ramal,
         String mac,
@@ -37,7 +39,8 @@ public class NetworkInterface {
         return new NetworkInterface(
             UUID.randomUUID(),
             computerId,
-            networkSwitchPortId,
+            linkedDeviceId,
+            networkDevicePortId,
             equipament,
             ramal,
             mac,

@@ -10,7 +10,8 @@ public record CreateInterfaceRequest(
     
     UUID computerId,
     @NotNull
-    UUID networkSwitchPortId,
+    UUID networkDevicePortId,
+    UUID linkedDeviceId,
     String equipament,
     String ramal,
     @NotBlank

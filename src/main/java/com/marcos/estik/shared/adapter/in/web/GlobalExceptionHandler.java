@@ -32,9 +32,10 @@ import com.marcos.estik.chat.domain.exception.ParticipantAlreadyExistsException;
 import com.marcos.estik.files.domain.exception.FileLinkInvalidException;
 import com.marcos.estik.files.domain.exception.FileMimeTypeInvalidException;
 import com.marcos.estik.network.domain.exception.EquipamentInvalidException;
+import com.marcos.estik.network.domain.exception.InterfaceInvalidException;
 import com.marcos.estik.network.domain.exception.PortAlreadyInUseException;
-import com.marcos.estik.network.domain.exception.QuantityPortsSwitchInvalidException;
-import com.marcos.estik.network.domain.exception.SwitchInUseException;
+import com.marcos.estik.network.domain.exception.QuantityPortsDeviceInvalidException;
+import com.marcos.estik.network.domain.exception.DeviceInUseException;
 import com.marcos.estik.notification.domain.exception.NotificationNotBelongException;
 import com.marcos.estik.notification.domain.exception.NotificationNotFoundException;
 import com.marcos.estik.shared.domain.exception.DomainCannotMovedException;
@@ -140,18 +141,26 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(QuantityPortsSwitchInvalidException.class)
-    public ResponseEntity<ErrorResponse> handleQuantityPortsSwitchInvalid(
-        QuantityPortsSwitchInvalidException exception, 
+    @ExceptionHandler(QuantityPortsDeviceInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleQuantityPortsDeviceInvalid(
+        QuantityPortsDeviceInvalidException exception, 
+        HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InterfaceInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleInterfaceInvalid(
+        InterfaceInvalidException exception, 
         HttpServletRequest request
     ) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
     
     
-    @ExceptionHandler(SwitchInUseException.class)
+    @ExceptionHandler(DeviceInUseException.class)
     public ResponseEntity<ErrorResponse> handleSwitchInUse(
-        SwitchInUseException exception, 
+        DeviceInUseException exception, 
         HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, exception.getMessage(), request);

@@ -6,7 +6,8 @@ import java.util.UUID;
 public record NetworkInterfaceView(
     UUID id,
     NetworkComputerInfo computer,
-    NetworkSwitchPortInfo networkSwitchPort,
+    NetworkDeviceInfo linkedDevice,
+    NetworkDevicePortInfo networkDevicePort,
     String equipament,
     String ramal,
     String mac,

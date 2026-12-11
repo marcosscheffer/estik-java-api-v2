@@ -13,10 +13,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class DeleteInterfaceByIdUseCase implements DeleteInterfaceByIdPort {
 
-    private final NetworkInterfaceRepositoryPort interfaceRepositoryPort;
+    private final NetworkInterfaceRepositoryPort networkInterfaceRepositoryPort;
 
     @Override
     public void execute(UUID id) {
-        interfaceRepositoryPort.deleteById(id);
+        networkInterfaceRepositoryPort.deleteById(id);
     }
 }

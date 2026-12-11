@@ -7,16 +7,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.marcos.estik.network.application.ports.in.FindInterfaceByIdPort;
 import com.marcos.estik.network.application.ports.out.NetworkInterfaceRepositoryPort;
-import com.marcos.estik.network.application.ports.out.NetworkSwitchPortRepositoryPort;
-import com.marcos.estik.network.application.ports.out.NetworkSwitchRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkDevicePortRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkDeviceRepositoryPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindComputerByIdPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindFacilityByidPort;
 import com.marcos.estik.network.application.view.NetworkInterfaceView;
-import com.marcos.estik.network.application.view.NetworkSwitchInfo;
-import com.marcos.estik.network.application.view.NetworkSwitchPortInfo;
+import com.marcos.estik.network.application.view.NetworkDeviceInfo;
+import com.marcos.estik.network.application.view.NetworkDevicePortInfo;
 import com.marcos.estik.network.domain.NetworkInterface;
-import com.marcos.estik.network.domain.NetworkSwitch;
-import com.marcos.estik.network.domain.NetworkSwitchPort;
+import com.marcos.estik.network.domain.NetworkDevice;
+import com.marcos.estik.network.domain.NetworkDevicePort;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,20 +24,21 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class FindInterfaceByIdUseCase implements FindInterfaceByIdPort {
 
-    private final NetworkInterfaceRepositoryPort interfaceRepositoryPort;
-    private final NetworkSwitchPortRepositoryPort networkSwitchPortRepositoryPort;
-    private final NetworkSwitchRepositoryPort networkSwitchRepositoryPort;
+    private final NetworkInterfaceRepositoryPort networkInterfaceRepositoryPort;
+    private final NetworkDevicePortRepositoryPort networkDevicePortRepositoryPort;
+    private final NetworkDeviceRepositoryPort networkDeviceRepositoryPort;
     private final LoadNetworkFindComputerByIdPort loadNetworkFindComputerByIdPort;
     private final LoadNetworkFindFacilityByidPort loadNetworkFindFacilityByidPort;
     
     @Override
     @Transactional(readOnly = true)
     public NetworkInterfaceView execute(UUID id) {
-        NetworkInterface networkInterface = interfaceRepositoryPort.findById(id);
+        NetworkInterface networkInterface = networkInterfaceRepositoryPort.findById(id);
         return new NetworkInterfaceView(
             networkInterface.getId(),
             networkInterface.getComputerId() == null ? null : loadNetworkFindComputerByIdPort.execute(networkInterface.getComputerId()),
-            toPortInfo(networkSwitchPortRepositoryPort.findById(networkInterface.getNetworkSwitchPortId())),
+            networkInterface.getLinkedDeviceId() == null ? null : toDeviceInfo(networkDeviceRepositoryPort.findById(networkInterface.getLinkedDeviceId())),
+            toPortInfo(networkDevicePortRepositoryPort.findById(networkInterface.getNetworkDevicePortId())),
             networkInterface.getEquipament(),
             networkInterface.getRamal(),
             networkInterface.getMac(),
@@ -47,22 +48,25 @@ public class FindInterfaceByIdUseCase implements FindInterfaceByIdPort {
         );
     }
 
-    private NetworkSwitchPortInfo toPortInfo(NetworkSwitchPort port) {
-        return new NetworkSwitchPortInfo(
+    private NetworkDevicePortInfo toPortInfo(NetworkDevicePort port) {
+        return new NetworkDevicePortInfo(
             port.getId(),
             port.getPort(),
-            toSwitchInfo(networkSwitchRepositoryPort.findById(port.getNetworkSwitchId())),
+            toDeviceInfo(networkDeviceRepositoryPort.findById(port.getNetworkDeviceId())),
             null
         );
     }
 
-    private NetworkSwitchInfo toSwitchInfo(NetworkSwitch networkSwitch) {
-        return new NetworkSwitchInfo(
-            networkSwitch.getId(),
-            networkSwitch.getName(),
-            networkSwitch.getQuantityPorts(),
-            networkSwitch.getCreatedAt(),
-            loadNetworkFindFacilityByidPort.execute(networkSwitch.getFacilityId())
+    private NetworkDeviceInfo toDeviceInfo(NetworkDevice networkDevice) {
+        if (networkDevice == null)
+            return  null;
+
+        return new NetworkDeviceInfo(
+            networkDevice.getId(),
+            networkDevice.getName(),
+            networkDevice.getQuantityPorts(),
+            networkDevice.getCreatedAt(),
+            loadNetworkFindFacilityByidPort.execute(networkDevice.getFacilityId())
         );
     }
     

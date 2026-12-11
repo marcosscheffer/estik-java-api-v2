@@ -9,15 +9,16 @@ import com.marcos.estik.network.application.ports.in.CreateInterfacePort;
 import com.marcos.estik.network.application.ports.out.NetworkInterfaceRepositoryPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindComputerByIdPort;
 import com.marcos.estik.network.application.ports.out.LoadNetworkFindFacilityByidPort;
-import com.marcos.estik.network.application.ports.out.NetworkSwitchPortRepositoryPort;
-import com.marcos.estik.network.application.ports.out.NetworkSwitchRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkDevicePortRepositoryPort;
+import com.marcos.estik.network.application.ports.out.NetworkDeviceRepositoryPort;
 import com.marcos.estik.network.application.view.NetworkComputerInfo;
 import com.marcos.estik.network.application.view.NetworkInterfaceView;
-import com.marcos.estik.network.application.view.NetworkSwitchInfo;
-import com.marcos.estik.network.application.view.NetworkSwitchPortInfo;
+import com.marcos.estik.network.application.view.NetworkDeviceInfo;
+import com.marcos.estik.network.application.view.NetworkDevicePortInfo;
 import com.marcos.estik.network.domain.NetworkInterface;
-import com.marcos.estik.network.domain.NetworkSwitch;
-import com.marcos.estik.network.domain.NetworkSwitchPort;
+import com.marcos.estik.network.domain.NetworkDevice;
+import com.marcos.estik.network.domain.NetworkDevicePort;
+import com.marcos.estik.network.domain.exception.InterfaceInvalidException;
 import com.marcos.estik.network.domain.exception.PortAlreadyInUseException;
 
 import lombok.RequiredArgsConstructor;
@@ -27,29 +28,51 @@ import lombok.RequiredArgsConstructor;
 public class CreateInterfaceUseCase implements CreateInterfacePort {
 
     private final NetworkInterfaceRepositoryPort networkInterfaceRepositoryPort;
-    private final NetworkSwitchPortRepositoryPort networkSwitchPortRepositoryPort;
-    private final NetworkSwitchRepositoryPort networkSwitchRepositoryPort;
+    private final NetworkDevicePortRepositoryPort networkDevicePortRepositoryPort;
+    private final NetworkDeviceRepositoryPort networkDeviceRepositoryPort;
     private final LoadNetworkFindComputerByIdPort loadNetworkFindComputerByIdPort;
     private final LoadNetworkFindFacilityByidPort loadNetworkFindFacilityByidPort;
 
     @Override
     @Transactional
     public NetworkInterfaceView execute(CreateInterfaceCommand command) {
-        NetworkComputerInfo computer = command.computerId() == null ? null : loadNetworkFindComputerByIdPort.execute(command.computerId());
-        NetworkSwitchPort switchPort = networkSwitchPortRepositoryPort.findById(command.networkSwitchPortId());
+        if (command.computerId() != null && command.linkedDeviceId() != null) {
+            throw new InterfaceInvalidException("interface invalid");
+        }
+        NetworkComputerInfo computer = null;
+        NetworkDevice networkDevice = null;
+        NetworkDevicePort devicePort = networkDevicePortRepositoryPort.findById(command.networkDevicePortId());
+        String equipament = "";
         String mac = command.mac() == null || command.mac().isBlank() 
             ? null
             : command.mac().toUpperCase().replace("-", ":");
 
-        if (networkInterfaceRepositoryPort.findByPortId(switchPort.getId()) != null) {
+        if (networkInterfaceRepositoryPort.findByPortId(devicePort.getId()) != null) {
             throw new PortAlreadyInUseException("This port is already in use");
         }
-        
+
+        if (command.computerId() != null) {
+            computer = command.computerId() == null ? null : loadNetworkFindComputerByIdPort.execute(command.computerId());
+            equipament = computer == null ? null : computer.name();
+        } else if(command.linkedDeviceId() != null) {
+            networkDevice = networkDeviceRepositoryPort.findById(command.linkedDeviceId());
+            if (networkDevice.getId().equals(devicePort.getNetworkDeviceId())) {
+                throw new InterfaceInvalidException("A device cannot be linked to itself");
+            }
+            equipament = networkDevice.getName();
+        } else {
+            if (command.equipament() == null || command.equipament().isBlank()) {
+                throw new InterfaceInvalidException("interface invalid");
+            }
+
+            equipament = command.equipament();
+        }
 
         NetworkInterface networkInterface = NetworkInterface.create(
             command.computerId(),
-            switchPort.getId(),
-            computer == null ? command.equipament() : computer.name(),
+            command.linkedDeviceId(),
+            devicePort.getId(),
+            equipament,
             command.ramal(),
             mac,
             command.point(),
@@ -62,7 +85,8 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
         return new NetworkInterfaceView(
             networkInterface.getId(),
             computer,
-            toPortInfo(switchPort),
+            toDeviceInfo(networkDevice),
+            toPortInfo(devicePort),
             networkInterface.getEquipament(),
             networkInterface.getRamal(),
             networkInterface.getMac(),
@@ -72,22 +96,25 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
         );
     }    
 
-    private NetworkSwitchPortInfo toPortInfo(NetworkSwitchPort port) {
-        return new NetworkSwitchPortInfo(
+    private NetworkDevicePortInfo toPortInfo(NetworkDevicePort port) {
+        return new NetworkDevicePortInfo(
             port.getId(),
             port.getPort(),
-            toSwitchInfo(networkSwitchRepositoryPort.findById(port.getNetworkSwitchId())),
+            toDeviceInfo(networkDeviceRepositoryPort.findById(port.getNetworkDeviceId())),
             null
         );
     }
 
-    private NetworkSwitchInfo toSwitchInfo(NetworkSwitch networkSwitch) {
-        return new NetworkSwitchInfo(
-            networkSwitch.getId(),
-            networkSwitch.getName(),
-            networkSwitch.getQuantityPorts(),
-            networkSwitch.getCreatedAt(),
-            loadNetworkFindFacilityByidPort.execute(networkSwitch.getFacilityId())
+    private NetworkDeviceInfo toDeviceInfo(NetworkDevice networkDevice) {
+        if (networkDevice == null)
+            return  null;
+
+        return new NetworkDeviceInfo(
+            networkDevice.getId(),
+            networkDevice.getName(),
+            networkDevice.getQuantityPorts(),
+            networkDevice.getCreatedAt(),
+            loadNetworkFindFacilityByidPort.execute(networkDevice.getFacilityId())
         );
     }
 }
