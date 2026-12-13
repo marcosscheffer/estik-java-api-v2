@@ -31,9 +31,12 @@ public class CreateDeviceUseCase implements CreateDevicePort {
     @Transactional
     public NetworkDeviceView execute(CreateDeviceCommand command) {
         NetworkFacilityInfo facility = loadNetworkFindFacilityByidPort.execute(command.facilityId());
+
         NetworkDevice networkDevice = NetworkDevice.create(
             command.name(), 
-            command.quantityPorts(), 
+            command.quantityPorts(),
+            command.ip(),
+            command.mac(),
             facility.id()
         );
         List<NetworkDevicePort> ports = new ArrayList<>();
@@ -42,11 +45,13 @@ public class CreateDeviceUseCase implements CreateDevicePort {
         }
         
         networkDeviceRepositoryPort.save(networkDevice);
-        ports.forEach(port -> networkDevicePortRepositoryPort.save(port));
+        networkDevicePortRepositoryPort.saveAll(ports);
         return new NetworkDeviceView(
             networkDevice.getId(),
             networkDevice.getName(),
             networkDevice.getQuantityPorts(),
+            networkDevice.getIp(),
+            networkDevice.getMac(),
             networkDevice.getCreatedAt(),
             facility,
             ports.stream().map(this::toPortInfo).toList()

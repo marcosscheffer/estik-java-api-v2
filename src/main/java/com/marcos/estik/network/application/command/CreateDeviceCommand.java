@@ -5,6 +5,8 @@ import java.util.UUID;
 public record CreateDeviceCommand(
     String name,
     Integer quantityPorts,
+    String ip,
+    String mac,
     UUID facilityId
 ) {
     

@@ -70,4 +70,9 @@ public class NetworkInterfaceRepositoryAdapter implements NetworkInterfaceReposi
     public void deleteById(UUID id) {
         jpaNetworkInterfaceRepository.deleteById(id);
     }
+
+    @Override
+    public Boolean existsByNetworkDevicePortId(UUID id) {
+        return jpaNetworkInterfaceRepository.existsByNetworkDevicePortId(id);
+    }
 }

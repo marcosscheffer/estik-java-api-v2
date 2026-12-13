@@ -8,6 +8,8 @@ public record NetworkDeviceResponse(
     UUID id,
     String name,
     Integer quantityPorts,
+    String ip,
+    String mac,
     NetworkFacilityResponse facility,
     Instant createdAt,
     List<NetworkDevicePortResponse> ports

@@ -14,12 +14,16 @@ public class NetworkDevice {
     private UUID id;
     private String name;
     private Integer quantityPorts;
+    private String ip;
+    private String mac;
     private UUID facilityId;
     private Instant createdAt;
 
     public static NetworkDevice create(
         String name,
         Integer quantityPorts,
+        String ip,
+        String mac,
         UUID facilityId
     ) {
         if (quantityPorts == null || quantityPorts <= 0 ) {
@@ -30,6 +34,8 @@ public class NetworkDevice {
             UUID.randomUUID(),
             name,
             quantityPorts,
+            ip,
+            mac,
             facilityId,
             Instant.now()
         );

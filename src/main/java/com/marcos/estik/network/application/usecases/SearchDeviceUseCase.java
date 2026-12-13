@@ -34,6 +34,8 @@ public class SearchDeviceUseCase implements SearchDevicePort {
             networkDevice.getId(),
             networkDevice.getName(),
             networkDevice.getQuantityPorts(),
+            networkDevice.getIp(),
+            networkDevice.getMac(),
             networkDevice.getCreatedAt(),
             loadNetworkFindFacilityByidPort.execute(networkDevice.getFacilityId()),
             null

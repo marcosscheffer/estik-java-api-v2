@@ -39,33 +39,53 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
         if (command.computerId() != null && command.linkedDeviceId() != null) {
             throw new InterfaceInvalidException("interface invalid");
         }
-        NetworkComputerInfo computer = null;
-        NetworkDevice networkDevice = null;
-        NetworkDevicePort devicePort = networkDevicePortRepositoryPort.findById(command.networkDevicePortId());
-        String equipament = "";
-        String mac = command.mac() == null || command.mac().isBlank() 
-            ? null
-            : command.mac().toUpperCase().replace("-", ":");
 
-        if (networkInterfaceRepositoryPort.findByPortId(devicePort.getId()) != null) {
-            throw new PortAlreadyInUseException("This port is already in use");
+
+        NetworkComputerInfo computer = command.computerId() == null ? null : loadNetworkFindComputerByIdPort.execute(command.computerId());
+        NetworkDevice linkedNetworkDevice = command.linkedDeviceId() == null ? null : networkDeviceRepositoryPort.findById(command.linkedDeviceId());
+
+
+
+        if (
+            (command.ip() == null || command.ip().isBlank()) 
+            && (linkedNetworkDevice == null || linkedNetworkDevice.getIp() == null || linkedNetworkDevice.getIp().isBlank())
+        ) {
+            throw new InterfaceInvalidException("Necessary inform IP in request or in device");
         }
 
-        if (command.computerId() != null) {
-            computer = command.computerId() == null ? null : loadNetworkFindComputerByIdPort.execute(command.computerId());
-            equipament = computer == null ? null : computer.name();
-        } else if(command.linkedDeviceId() != null) {
-            networkDevice = networkDeviceRepositoryPort.findById(command.linkedDeviceId());
-            if (networkDevice.getId().equals(devicePort.getNetworkDeviceId())) {
-                throw new InterfaceInvalidException("A device cannot be linked to itself");
-            }
-            equipament = networkDevice.getName();
-        } else {
-            if (command.equipament() == null || command.equipament().isBlank()) {
-                throw new InterfaceInvalidException("interface invalid");
-            }
+        if (
+            (command.equipament() == null || command.equipament().isBlank()) 
+            && (linkedNetworkDevice == null || linkedNetworkDevice.getName() == null || linkedNetworkDevice.getName().isBlank())
+        ) {
+            throw new InterfaceInvalidException("Necessary name in request or in device/computer");
+        }
 
-            equipament = command.equipament();
+
+        if (
+            (command.mac() == null || command.mac().isBlank())
+            && (linkedNetworkDevice == null || linkedNetworkDevice.getMac() == null || linkedNetworkDevice.getMac().isBlank())
+        ) {
+            throw new InterfaceInvalidException("Necessary mac in request or in device");
+        }
+
+        System.out.println("123");
+
+        String ip = (linkedNetworkDevice == null || linkedNetworkDevice.getId() == null)
+            ? command.ip()
+            : linkedNetworkDevice.getIp();
+
+        String equipament = (linkedNetworkDevice == null || linkedNetworkDevice.getName() == null)
+            ? computer == null ? command.equipament() : computer.name()
+            : linkedNetworkDevice.getName();
+
+        String mac = (linkedNetworkDevice == null || linkedNetworkDevice.getMac() == null)
+            ? command.mac()
+            : linkedNetworkDevice.getMac();
+
+        NetworkDevicePort devicePort = networkDevicePortRepositoryPort.findById(command.networkDevicePortId());
+
+        if (networkInterfaceRepositoryPort.existsByNetworkDevicePortId(devicePort.getId())) {
+            throw new PortAlreadyInUseException("This port is already in use");
         }
 
         NetworkInterface networkInterface = NetworkInterface.create(
@@ -74,18 +94,17 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             devicePort.getId(),
             equipament,
             command.ramal(),
-            mac,
+            mac.toUpperCase().replace("-", ":"),
             command.point(),
-            command.ip()
+            ip
         );
 
         networkInterfaceRepositoryPort.save(networkInterface);
 
-
         return new NetworkInterfaceView(
             networkInterface.getId(),
             computer,
-            toDeviceInfo(networkDevice),
+            toDeviceInfo(linkedNetworkDevice),
             toPortInfo(devicePort),
             networkInterface.getEquipament(),
             networkInterface.getRamal(),
@@ -113,6 +132,8 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             networkDevice.getId(),
             networkDevice.getName(),
             networkDevice.getQuantityPorts(),
+            networkDevice.getIp(),
+            networkDevice.getMac(),
             networkDevice.getCreatedAt(),
             loadNetworkFindFacilityByidPort.execute(networkDevice.getFacilityId())
         );

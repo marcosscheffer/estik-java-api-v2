@@ -14,5 +14,7 @@ public interface JpaNetworkInterfaceRepository
     Page<NetworkInterfaceEntity> findByEquipamentContainingIgnoreCase(String equipament, Pageable pageable);
 
     Optional<NetworkInterfaceEntity> findByNetworkDevicePortId(UUID portId);
+
+    Boolean existsByNetworkDevicePortId(UUID id);
     
 }

@@ -1,5 +1,6 @@
 package com.marcos.estik.network.adapter.out.persistence.networkdeviceport;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,10 +27,10 @@ public class NetworkDevicePortRepositoryAdapter implements NetworkDevicePortRepo
     }
 
     @Override
-    public NetworkDevicePort save(NetworkDevicePort networkDevicePort) {
-        NetworkDevicePortEntity networkDevicePortEntity = networkDevicePortPersistenceMapper.toEntity(networkDevicePort);
-        NetworkDevicePortEntity networkDevicePortEntitySaved = jpaNetworkDevicePortRepository.save(networkDevicePortEntity);
-        return networkDevicePortPersistenceMapper.toDomain(networkDevicePortEntitySaved);
+    public Collection<NetworkDevicePort> saveAll(Collection<NetworkDevicePort> networkDevicePort) {
+        Collection<NetworkDevicePortEntity> ports = networkDevicePort.stream().map(networkDevicePortPersistenceMapper::toEntity).toList(); 
+        Collection<NetworkDevicePortEntity> portsSaved = jpaNetworkDevicePortRepository.saveAll(ports);
+        return portsSaved.stream().map(networkDevicePortPersistenceMapper::toDomain).toList();
     }
 
     @Override

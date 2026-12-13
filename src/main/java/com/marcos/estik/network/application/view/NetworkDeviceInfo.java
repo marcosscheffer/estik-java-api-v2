@@ -7,6 +7,8 @@ public record NetworkDeviceInfo(
     UUID id,
     String name,
     Integer quantityPorts,
+    String ip,
+    String mac,
     Instant createdAt,
     NetworkFacilityInfo facility
 ) {

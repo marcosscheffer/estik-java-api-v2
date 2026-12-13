@@ -84,6 +84,8 @@ public class SearchInterfaceUseCase implements SearchInterfacePort {
             networkDevice.getId(),
             networkDevice.getName(),
             networkDevice.getQuantityPorts(),
+            networkDevice.getIp(),
+            networkDevice.getMac(),
             networkDevice.getCreatedAt(),
             loadNetworkFindFacilityByidPort.execute(networkDevice.getFacilityId())
         );

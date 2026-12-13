@@ -18,4 +18,6 @@ public interface NetworkInterfaceRepositoryPort {
 
     void deleteById(UUID id);
 
+    Boolean existsByNetworkDevicePortId(UUID id);
+
 }

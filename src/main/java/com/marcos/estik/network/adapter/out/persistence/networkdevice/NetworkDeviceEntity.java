@@ -25,6 +25,9 @@ public class NetworkDeviceEntity {
     @Column(name = "quantity_ports")
     private Integer quantityPorts;
 
+    private String ip;
+    private String mac;
+
     @Column(name = "facility_id")
     private UUID facilityId;
 
