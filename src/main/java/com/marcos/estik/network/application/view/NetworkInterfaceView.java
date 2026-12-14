@@ -7,6 +7,7 @@ public record NetworkInterfaceView(
     UUID id,
     NetworkComputerInfo computer,
     NetworkDeviceInfo linkedDevice,
+    NetworkDevicePortInfo linkedDevicePort,
     NetworkDevicePortInfo networkDevicePort,
     String equipament,
     String ramal,

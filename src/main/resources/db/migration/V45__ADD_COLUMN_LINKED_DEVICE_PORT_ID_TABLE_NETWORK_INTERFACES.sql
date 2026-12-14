@@ -1,0 +1,1 @@
+ALTER TABLE network_interfaces ADD COLUMN linked_device_port_id UUID REFERENCES network_device_ports(id) ON DELETE RESTRICT;

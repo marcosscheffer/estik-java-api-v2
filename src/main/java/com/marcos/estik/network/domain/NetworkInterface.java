@@ -14,6 +14,7 @@ public class NetworkInterface {
     private UUID id;
     private UUID computerId;
     private UUID linkedDeviceId;
+    private UUID linkedDevicePortId;
     private UUID networkDevicePortId;
     private String equipament;
     private String ramal;
@@ -25,6 +26,7 @@ public class NetworkInterface {
     public static NetworkInterface create(
         UUID computerId,
         UUID linkedDeviceId,
+        UUID linkedDevicePortId,
         UUID networkDevicePortId,
         String equipament,
         String ramal,
@@ -40,6 +42,7 @@ public class NetworkInterface {
             UUID.randomUUID(),
             computerId,
             linkedDeviceId,
+            linkedDevicePortId,
             networkDevicePortId,
             equipament,
             ramal,

@@ -57,6 +57,7 @@ public class SearchInterfaceUseCase implements SearchInterfacePort {
             networkInterface.getId(),
             networkInterface.getComputerId() == null ? null : loadNetworkFindComputerByIdPort.execute(networkInterface.getComputerId()),
             networkInterface.getLinkedDeviceId() == null ? null : toDeviceInfo(networkDeviceRepositoryPort.findById(networkInterface.getLinkedDeviceId())),
+            networkInterface.getLinkedDevicePortId() == null ? null : toPortInfo(networkDevicePortRepositoryPort.findById(networkInterface.getLinkedDevicePortId())),
             toPortInfo(networkDevicePortRepositoryPort.findById(networkInterface.getNetworkDevicePortId())),
             networkInterface.getEquipament(),
             networkInterface.getRamal(),

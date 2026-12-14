@@ -7,6 +7,7 @@ public record NetworkInterfaceResponse(
     UUID id,
     NetworkComputerResponse computer,
     NetworkDeviceSummaryResponse linkedDevice,
+    NetworkDevicePortSummaryResponse linkedDevicePort,
     String equipament,
     String ramal,
     String mac,

@@ -62,6 +62,7 @@ public class FindDeviceByIdUseCase implements FindDeviceByIdPort {
             networkInterface.getComputerId() == null ? null : loadNetworkFindComputerByIdPort.execute(networkInterface.getComputerId()),
             null,
             null,
+            null,
             networkInterface.getEquipament(),
             networkInterface.getRamal(),
             networkInterface.getMac(),

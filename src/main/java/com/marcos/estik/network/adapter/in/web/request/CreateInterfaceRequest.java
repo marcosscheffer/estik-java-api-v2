@@ -12,6 +12,7 @@ public record CreateInterfaceRequest(
     @NotNull
     UUID networkDevicePortId,
     UUID linkedDeviceId,
+    UUID linkedDevicePortId,
     String equipament,
     String ramal,
 
