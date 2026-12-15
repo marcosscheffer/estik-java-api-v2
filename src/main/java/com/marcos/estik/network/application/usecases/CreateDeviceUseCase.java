@@ -36,7 +36,7 @@ public class CreateDeviceUseCase implements CreateDevicePort {
             command.name(), 
             command.quantityPorts(),
             command.ip(),
-            command.mac(),
+            command.mac() == null ? null : command.mac().replace("-", ":").toUpperCase(),
             facility.id()
         );
         List<NetworkDevicePort> ports = new ArrayList<>();

@@ -72,7 +72,7 @@ public class NetworkInterfaceRepositoryAdapter implements NetworkInterfaceReposi
     }
 
     @Override
-    public Boolean existsByNetworkDevicePortId(UUID id) {
-        return jpaNetworkInterfaceRepository.existsByNetworkDevicePortId(id);
+    public Boolean existsByNetworkDevicePortIdOrLinkedDevicePortId(UUID id) {
+        return jpaNetworkInterfaceRepository.existsByNetworkDevicePortIdOrLinkedDevicePortId(id, id);
     }
 }

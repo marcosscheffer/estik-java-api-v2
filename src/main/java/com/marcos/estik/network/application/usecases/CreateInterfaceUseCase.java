@@ -52,7 +52,7 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             throw new InterfaceInvalidException("Necessary inform IP in request or in device");
         }
         if (
-            (command.equipament() == null || command.equipament().isBlank()) 
+            (computer == null && (command.equipament() == null || command.equipament().isBlank())) 
             && (linkedNetworkDevice == null || linkedNetworkDevice.getName() == null || linkedNetworkDevice.getName().isBlank())
         ) {
             throw new InterfaceInvalidException("Necessary name in request or in device/computer");
@@ -64,7 +64,7 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             throw new InterfaceInvalidException("Necessary mac in request or in device");
         }
 
-        String ip = (linkedNetworkDevice == null || linkedNetworkDevice.getId() == null)
+        String ip = (linkedNetworkDevice == null || linkedNetworkDevice.getIp() == null)
             ? command.ip()
             : linkedNetworkDevice.getIp();
 
@@ -77,12 +77,17 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             : linkedNetworkDevice.getMac();
 
         NetworkDevicePort devicePort = verifyDevicePort(command.networkDevicePortId());
-        NetworkDevicePort linkedDevicePort = verifyDevicePort(command.linkedDevicePortId());
+        NetworkDevicePort linkedDevicePort = command.linkedDevicePortId() == null ? null : verifyDevicePort(command.linkedDevicePortId());
+
+        if (linkedDevicePort != null && !linkedDevicePort.getNetworkDeviceId().equals(command.linkedDeviceId()))
+            throw new InterfaceInvalidException("Linked port does not belong to linked device");
+        if (devicePort.getNetworkDeviceId().equals(command.linkedDeviceId()))
+            throw new InterfaceInvalidException("Device cannot be linked to itself");
 
         NetworkInterface networkInterface = NetworkInterface.create(
             command.computerId(),
             command.linkedDeviceId(),
-            linkedDevicePort.getId(),
+            linkedDevicePort == null ? null : linkedDevicePort.getId(),
             devicePort.getId(),
             equipament,
             command.ramal(),
@@ -97,7 +102,7 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
             networkInterface.getId(),
             computer,
             toDeviceInfo(linkedNetworkDevice),
-            toPortInfo(linkedDevicePort),
+            linkedDevicePort == null ? null : toPortInfo(linkedDevicePort),
             toPortInfo(devicePort),
             networkInterface.getEquipament(),
             networkInterface.getRamal(),
@@ -134,7 +139,7 @@ public class CreateInterfaceUseCase implements CreateInterfacePort {
 
     private NetworkDevicePort verifyDevicePort(UUID networkDevicePortId) {
         NetworkDevicePort devicePort = networkDevicePortRepositoryPort.findById(networkDevicePortId);
-        if (networkInterfaceRepositoryPort.existsByNetworkDevicePortId(devicePort.getId())) {
+        if (networkInterfaceRepositoryPort.existsByNetworkDevicePortIdOrLinkedDevicePortId(devicePort.getId())) {
             throw new PortAlreadyInUseException("This port already in use");
         }
 

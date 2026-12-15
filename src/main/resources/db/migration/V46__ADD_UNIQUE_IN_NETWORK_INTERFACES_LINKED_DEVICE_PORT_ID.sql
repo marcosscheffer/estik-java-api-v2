@@ -1,0 +1,1 @@
+ALTER TABLE network_interfaces ADD CONSTRAINT uk_network_interfaces_linked_device_port UNIQUE (linked_device_port_id);

@@ -15,6 +15,6 @@ public interface JpaNetworkInterfaceRepository
 
     Optional<NetworkInterfaceEntity> findByNetworkDevicePortId(UUID portId);
 
-    Boolean existsByNetworkDevicePortId(UUID id);
-    
+    Boolean existsByNetworkDevicePortIdOrLinkedDevicePortId(UUID portId, UUID linkedPortId);
+
 }
